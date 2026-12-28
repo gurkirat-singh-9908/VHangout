@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velvet Roast — Virtual Cafe & Jazz Bar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+</head>
+<body>
+  <!-- Three.js Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Subtle Indie Film Grain & Vignette Overlay -->
+  <div class="vignette-overlay"></div>
+  <div class="grain-overlay"></div>
+
+  <!-- Entry Welcome Modal -->
+  <div id="entry-modal" class="modal-backdrop">
+    <div class="entry-card">
+      <div class="brand-badge">EST. 2026 &bull; VIRTUAL CAFE &amp; JAZZ BAR</div>
+      <h1 class="brand-title">Velvet Roast</h1>
+      <p class="brand-subtitle">
+        A dim walnut cafe with shady booths, slow jazz, a movie screen, and a bartender ready to pour.
+      </p>
+
+      <div class="entry-form">
+        <label class="field-label" for="player-name">Your Name</label>
+        <input id="player-name" type="text" maxlength="20" placeholder="e.g. Alex" autocomplete="off" />
+
+        <div class="field-row">
+          <div class="field-col">
+            <label class="field-label" for="room-input">Room Code</label>
+            <input id="room-input" type="text" maxlength="16" placeholder="CAFE-XXXX" autocomplete="off" />
+          </div>
+          <div class="field-col">
+            <label class="field-label" for="shirt-color">Stickman Coat</label>
+            <div class="color-swatches" id="color-swatches"></div>
+          </div>
+        </div>
+
+        <div class="media-toggles-entry">
+          <button type="button" id="entry-cam-btn" class="pill-toggle active" data-enabled="true">
+            <span class="dot"></span> Camera On
+          </button>
+          <button type="button" id="entry-mic-btn" class="pill-toggle active" data-enabled="true">
+            <span class="dot"></span> Mic On
+          </button>
+        </div>
+        <p class="media-hint">
+          Your live circular video sticks onto your stickman's head. If you deny access, a cozy profile circle is used instead.
+        </p>
+
+        <button id="enter-btn" class="primary-btn">Step Inside the Cafe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main HUD (visible after entering) -->
+  <div id="hud" class="hidden">
+    <!-- Top Bar -->
+    <div class="hud-top">
+      <div class="hud-brand-chip">
+        <span class="coffee-dot"></span>
+        <div>
+          <div class="chip-title">Velvet Roast</div>
+          <div class="chip-sub" id="room-status">Room: CAFE-0000 &bull; 1 online</div>
+        </div>
+      </div>
+
+      <div class="hud-top-actions">
+        <button id="invite-btn" class="hud-btn" title="Copy invite link for a friend">Invite Friend</button>
+        <button id="jazz-btn" class="hud-btn active" title="Toggle slow-paced jazz music">Jazz: On</button>
+        <button id="motion-btn" class="hud-btn active" title="Switch between indie vintage stepped motion and smooth 60fps">
+          Motion: Vintage (100ms)
+        </button>
+        <button id="view-toggle-btn" class="hud-btn" title="Switch camera view">View: Third-Person</button>
+      </div>
+    </div>
+
+    <!-- Contextual Action Prompt -->
+    <div id="context-prompt" class="context-prompt hidden">
+      <span id="context-text">Press E to talk to the bartender</span>
+    </div>
+
+    <!-- Bartender Toast / Speech -->
+    <div id="bartender-toast" class="bartender-toast hidden">
+      <div class="toast-avatar">B</div>
+      <div>
+        <div class="toast-name">Arthur (Bartender)</div>
+        <div class="toast-msg" id="bartender-toast-msg"></div>
+      </div>
+    </div>
+
+    <!-- Left Quick Nav (Floor / Teleport to Spots) -->
+    <div class="quick-nav">
+      <div class="quick-nav-title">Explore</div>
+      <button class="nav-chip" data-spot="entrance">Entrance Booth (10)</button>
+      <button class="nav-chip" data-spot="hallway">Narrow Hallway</button>
+      <button class="nav-chip" data-spot="bar">Bartender Bar</button>
+      <button class="nav-chip" data-spot="screen">Movie Screen</button>
+      <button class="nav-chip" data-spot="upper">First Floor (4 Booths)</button>
+    </div>
+
+    <!-- Bottom Controls Dock -->
+    <div class="hud-dock">
+      <button id="cam-toggle-btn" class="dock-btn" title="Toggle webcam face">Cam</button>
+      <button id="mic-toggle-btn" class="dock-btn" title="Toggle microphone">Mic</button>
+      <div class="dock-divider"></div>
+      <button id="order-btn" class="dock-btn accent" title="Order coffee or beer from bartender">Order Drink</button>
+      <button id="sip-btn" class="dock-btn" title="Take a sip (Space)">Sip</button>
+      <button id="stand-btn" class="dock-btn hidden" title="Stand up from booth">Stand Up</button>
+      <div class="dock-divider"></div>
+      <button id="screen-btn" class="dock-btn" title="Share screen or play movie">Screen</button>
+      <button id="chat-toggle-btn" class="dock-btn" title="Toggle cafe chat">Chat</button>
+    </div>
+
+    <!-- Drink Order Drawer -->
+    <div id="order-panel" class="side-panel hidden">
+      <div class="panel-header">
+        <div>
+          <h3>Bar Menu</h3>
+          <p class="panel-sub">Arthur pours coffee, beer &amp; classics</p>
+        </div>
+        <button class="close-btn" data-close="order-panel">&times;</button>
+      </div>
+      <div class="menu-tabs">
+        <button class="tab-btn active" data-cat="coffee">Coffee</button>
+        <button class="tab-btn" data-cat="beer">Beer</button>
+        <button class="tab-btn" data-cat="classics">Classics</button>
+      </div>
+      <div id="menu-items" class="menu-items"></div>
+    </div>
+
+    <!-- Screen Sharing / Movie Modal -->
+    <div id="screen-panel" class="side-panel hidden">
+      <div class="panel-header">
+        <div>
+          <h3>Cafe Movie Screen</h3>
+          <p class="panel-sub">Right next to the bartender</p>
+        </div>
+        <button class="close-btn" data-close="screen-panel">&times;</button>
+      </div>
+      <div class="panel-body">
+        <button id="share-screen-btn" class="primary-btn small">Share My Screen</button>
+        <button id="stop-screen-btn" class="secondary-btn small hidden">Stop Screen Share</button>
+
+        <div class="divider-line"><span>or load video URL</span></div>
+        <div class="url-row">
+          <input id="video-url-input" type="url" placeholder="https://.../movie.mp4" />
+          <button id="load-video-btn" class="secondary-btn small">Play</button>
+        </div>
+        <p class="panel-hint">
+          Direct MP4/WebM links play right on the 3D screen. You can also share a browser tab (YouTube, Netflix, etc.) with audio using "Share My Screen".
+        </p>
+
+        <button id="ambient-screen-btn" class="secondary-btn small">Play Vintage Noir Reel</button>
+        <button id="focus-screen-btn" class="secondary-btn small">Focus Camera on Screen</button>
+      </div>
+    </div>
+
+    <!-- Chat Drawer -->
+    <div id="chat-panel" class="chat-panel hidden">
+      <div class="panel-header">
+        <div>
+          <h3>Cafe Whisper Chat</h3>
+          <p class="panel-sub">Friends in this room</p>
+        </div>
+        <button class="close-btn" data-close="chat-panel">&times;</button>
+      </div>
+      <div id="chat-messages" class="chat-messages"></div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" placeholder="Say something..." maxlength="240" autocomplete="off" />
+        <button type="submit" class="send-btn">Send</button>
+      </form>
+    </div>
+
+    <!-- Controls legend -->
+    <div class="controls-hint">
+      WASD / Arrows: Walk &bull; Drag: Look &bull; Click any chair: Sit &bull; E: Order &bull; Space: Sip
+    </div>
+
+    <!-- Subtle Self Preview PiP -->
+    <div id="self-pip" class="self-pip hidden">
+      <video id="self-video" autoplay muted playsinline></video>
+      <div class="pip-label" id="pip-label">You</div>
+    </div>
+  </div>
+
+  <!-- Hidden remote video elements container for WebRTC VideoTexture -->
+  <div id="remote-videos" style="display:none;"></div>
+
+  <!-- App Script -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
