@@ -3,7 +3,7 @@
 // Friends connect to that host and exchange state + webcam/mic media streams!
 
 export class MultiplayerManager {
-  constructor({ roomCode, profile, onPeerState, onPeerStream, onPeerLeave, onChat, onStatus }) {
+  constructor({ roomCode, profile, onPeerState, onPeerStream, onPeerLeave, onChat, onStatus, onEmote, onDrinkGift, onScreenSync }) {
     this.roomCode = roomCode.toUpperCase().replace(/[^A-Z0-9-]/g, '');
     this.hostId = `velvet-roast-${this.roomCode}-host`;
     this.profile = profile;
@@ -12,6 +12,9 @@ export class MultiplayerManager {
     this.onPeerLeave = onPeerLeave;
     this.onChat = onChat;
     this.onStatus = onStatus;
+    this.onEmote = onEmote;
+    this.onDrinkGift = onDrinkGift;
+    this.onScreenSync = onScreenSync;
 
     this.peer = null;
     this.isHost = false;
@@ -106,25 +109,28 @@ export class MultiplayerManager {
 
     conn.on('data', (msg) => {
       if (!msg || typeof msg !== 'object') return;
+      const relay = () => {
+        if (this.isHost) {
+          this.connections.forEach((otherConn, otherId) => {
+            if (otherId !== pid && otherConn.open) otherConn.send(msg);
+          });
+        }
+      };
       if (msg.type === 'state') {
         this.onPeerState(msg.id || pid, msg.payload);
-        // Host relays state to other guests so multi-friend rooms work smoothly
-        if (this.isHost) {
-          this.connections.forEach((otherConn, otherId) => {
-            if (otherId !== pid && otherConn.open) {
-              otherConn.send(msg);
-            }
-          });
-        }
+        relay();
       } else if (msg.type === 'chat') {
         this.onChat(msg.payload);
-        if (this.isHost) {
-          this.connections.forEach((otherConn, otherId) => {
-            if (otherId !== pid && otherConn.open) {
-              otherConn.send(msg);
-            }
-          });
-        }
+        relay();
+      } else if (msg.type === 'emote') {
+        this.onEmote?.(msg.payload);
+        relay();
+      } else if (msg.type === 'drink_gift') {
+        this.onDrinkGift?.(msg.payload);
+        relay();
+      } else if (msg.type === 'screen_sync') {
+        this.onScreenSync?.(msg.payload);
+        relay();
       }
     });
 
@@ -161,6 +167,27 @@ export class MultiplayerManager {
 
   broadcastChat(sender, text) {
     const msg = { type: 'chat', payload: { sender, text } };
+    this.connections.forEach((conn) => {
+      if (conn.open) conn.send(msg);
+    });
+  }
+
+  broadcastEmote(payload) {
+    const msg = { type: 'emote', payload };
+    this.connections.forEach((conn) => {
+      if (conn.open) conn.send(msg);
+    });
+  }
+
+  broadcastDrinkGift(payload) {
+    const msg = { type: 'drink_gift', payload };
+    this.connections.forEach((conn) => {
+      if (conn.open) conn.send(msg);
+    });
+  }
+
+  broadcastScreenSync(payload) {
+    const msg = { type: 'screen_sync', payload };
     this.connections.forEach((conn) => {
       if (conn.open) conn.send(msg);
     });

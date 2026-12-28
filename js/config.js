@@ -18,6 +18,51 @@ export const COAT_COLORS = [
   '#6e2f2b', // burgundy
 ];
 
+export const BODY_TYPES = [
+  { id: 'classic', label: 'Classic', torsoTop: 0.11, torsoBot: 0.13, torsoH: 0.72, shoulderW: 0.15, legH: 0.72, scale: 1.0 },
+  { id: 'broad', label: 'Broad', torsoTop: 0.17, torsoBot: 0.14, torsoH: 0.76, shoulderW: 0.21, legH: 0.74, scale: 1.04 },
+  { id: 'curvy', label: 'Curvy', torsoTop: 0.10, torsoBot: 0.17, torsoH: 0.70, shoulderW: 0.14, legH: 0.70, scale: 0.98 },
+  { id: 'tall', label: 'Tall & Slim', torsoTop: 0.095, torsoBot: 0.105, torsoH: 0.84, shoulderW: 0.14, legH: 0.86, scale: 1.08 },
+  { id: 'compact', label: 'Compact', torsoTop: 0.13, torsoBot: 0.15, torsoH: 0.60, shoulderW: 0.16, legH: 0.58, scale: 0.88 },
+];
+
+export const EMOTES = [
+  { id: 'kiss', label: 'Kiss', emoji: '💋' },
+  { id: 'lapdance', label: 'Lap Dance', emoji: '💃' },
+  { id: 'slap', label: 'Slap', emoji: '👋' },
+  { id: 'splash', label: 'Throw Drink', emoji: '💦' },
+  { id: 'cheers', label: 'Cheers', emoji: '🥂' },
+  { id: 'wave', label: 'Wave', emoji: '✋' },
+];
+
+export const WAITER_ROUTES = [
+  {
+    name: 'Sam (Waiter)',
+    color: '#1e4d3b',
+    waypoints: [
+      { x: 7.5, z: 3.5 },
+      { x: 1.8, z: 6.5 },
+      { x: -1.8, z: 5.5 },
+      { x: -6.5, z: 3.5 },
+      { x: -6.5, z: -5.5 },
+      { x: -1.6, z: -8.5 },
+      { x: 7.5, z: -5.5 },
+    ],
+  },
+  {
+    name: 'Ivy (Waitress)',
+    color: '#5d3a58',
+    waypoints: [
+      { x: 7.2, z: -3.2 },
+      { x: 0.6, z: 9.2 },
+      { x: -6.2, z: 8.6 },
+      { x: -1.6, z: 1.2 },
+      { x: 1.6, z: -5.8 },
+      { x: 7.2, z: 1.2 },
+    ],
+  },
+];
+
 export const DRINK_MENU = {
   coffee: [
     {
@@ -145,4 +190,5 @@ export const TELEPORT_SPOTS = {
   bar: { x: 7.9, y: 0, z: 0.2, lookAt: { x: 12.8, y: 1.6, z: 0.2 } },
   screen: { x: 6.2, y: 0, z: -6.8, lookAt: { x: 11.4, y: 3.8, z: -12.0 } },
   upper: { x: -6.6, y: ROOM.mezzanineY, z: 2.0, lookAt: { x: -11.5, y: ROOM.mezzanineY + 1.2, z: -2.0 } },
+  washroom: { x: 0.6, y: 0, z: -12.8, lookAt: { x: 0.6, y: 1.4, z: -19.5 } },
 };

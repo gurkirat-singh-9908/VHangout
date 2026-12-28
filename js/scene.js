@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ROOM, BOOTHS } from './config.js';
+import { ROOM, BOOTHS, WAITER_ROUTES } from './config.js';
 import {
   createWoodFloorTexture,
   createBrickWallTexture,
@@ -65,10 +65,91 @@ export function buildCafeScene(scene) {
     m.receiveShadow = true;
     scene.add(m);
   };
-  addWall(ROOM.width, ROOM.height, 0, ROOM.height / 2, -halfD, 0);          // North/Back
+  addWall(ROOM.width / 2 - 2.0, ROOM.height, -halfW + (ROOM.width / 2 - 2.0) / 2, ROOM.height / 2, -halfD, 0); // North-left (leaves washroom doorway at x=-1..+2.2)
+  addWall(ROOM.width / 2 - 2.0, ROOM.height, halfW - (ROOM.width / 2 - 2.0) / 2, ROOM.height / 2, -halfD, 0);   // North-right
+  addWall(4.0, ROOM.height - 3.6, 0.6, 3.6 + (ROOM.height - 3.6) / 2, -halfD, 0);                              // Lintel above washroom door
   addWall(ROOM.width, ROOM.height, 0, ROOM.height / 2, halfD, Math.PI);     // South/Entrance
   addWall(ROOM.depth, ROOM.height, -halfW, ROOM.height / 2, 0, Math.PI / 2); // West/Left
   addWall(ROOM.depth, ROOM.height, halfW, ROOM.height / 2, 0, -Math.PI / 2); // East/Right
+
+  // === WASHROOM ALCOVE (Through the north doorway at X=0.6, Z=-16..-22.5) ===
+  const wcFloorMat = new THREE.MeshStandardMaterial({ color: 0x2a2724, roughness: 0.42, metalness: 0.1 });
+  const wcWallMat = new THREE.MeshStandardMaterial({ color: 0x22201d, roughness: 0.55 });
+  const wcTileMat = new THREE.MeshStandardMaterial({ color: 0xd9d2c5, roughness: 0.25 });
+  const wcFloor = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 6.8), wcFloorMat);
+  wcFloor.rotation.x = -Math.PI / 2;
+  wcFloor.position.set(0.6, 0.01, -19.4);
+  scene.add(wcFloor);
+  const wcCeil = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 6.8), wcWallMat);
+  wcCeil.rotation.x = Math.PI / 2;
+  wcCeil.position.set(0.6, 4.0, -19.4);
+  scene.add(wcCeil);
+  // Washroom back & side walls
+  const wcBack = new THREE.Mesh(new THREE.BoxGeometry(8.5, 4.2, 0.35), wcWallMat);
+  wcBack.position.set(0.6, 2.1, -22.7);
+  scene.add(wcBack);
+  [-3.6, 4.8].forEach((wx) => {
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(0.35, 4.2, 6.8), wcWallMat);
+    sw.position.set(wx, 2.1, -19.4);
+    scene.add(sw);
+  });
+  // Doorframe + glowing RESTROOM sign
+  const wcFrame = new THREE.Mesh(new THREE.BoxGeometry(3.5, 3.6, 0.46), trimMat);
+  wcFrame.position.set(0.6, 1.8, -halfD);
+  scene.add(wcFrame);
+  // Hollow visual opening
+  const wcOpening = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.25, 0.55), new THREE.MeshBasicMaterial({ color: 0x1a1510, visible: false }));
+  wcOpening.position.set(0.6, 1.65, -halfD);
+  scene.add(wcOpening);
+  // Sign canvas
+  const wcSignCanvas = document.createElement('canvas');
+  wcSignCanvas.width = 256;
+  wcSignCanvas.height = 72;
+  const wctx = wcSignCanvas.getContext('2d');
+  wctx.fillStyle = '#18241d';
+  wctx.fillRect(0, 0, 256, 72);
+  wctx.strokeStyle = '#d4a359';
+  wctx.lineWidth = 4;
+  wctx.strokeRect(4, 4, 248, 64);
+  wctx.fillStyle = '#f4e6d2';
+  wctx.font = 'bold 26px sans-serif';
+  wctx.textAlign = 'center';
+  wctx.textBaseline = 'middle';
+  wctx.fillText('RESTROOM', 128, 36);
+  const wcSignTex = new THREE.CanvasTexture(wcSignCanvas);
+  const wcSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.62, 0.12), new THREE.MeshBasicMaterial({ map: wcSignTex }));
+  wcSign.position.set(0.6, 4.15, -halfD + 0.3);
+  scene.add(wcSign);
+  // Two brass sinks + mirrors
+  [-1.1, 0.4].forEach((sx) => {
+    const vanity = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.65), walnutMat);
+    vanity.position.set(sx, 0.45, -22.15);
+    scene.add(vanity);
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.2, 0.14, 14), wcTileMat);
+    basin.position.set(sx, 0.96, -22.12);
+    scene.add(basin);
+    const faucet = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.28, 8), brassMat);
+    faucet.position.set(sx, 1.06, -22.35);
+    scene.add(faucet);
+    const mirror = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 1.15),
+      new THREE.MeshStandardMaterial({ color: 0xaab4b8, roughness: 0.06, metalness: 0.92 })
+    );
+    mirror.position.set(sx, 1.9, -22.48);
+    scene.add(mirror);
+  });
+  // Two stall partitions
+  [2.2, 3.6].forEach((px) => {
+    const part = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.1, 1.9), trimMat);
+    part.position.set(px, 1.05, -21.6);
+    scene.add(part);
+  });
+  const toilet = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.52, 0.68), wcTileMat);
+  toilet.position.set(2.9, 0.26, -22.0);
+  scene.add(toilet);
+  const wcLight = new THREE.PointLight(0xffe6c2, 3.2, 9);
+  wcLight.position.set(0.6, 3.4, -19.5);
+  scene.add(wcLight);
 
   // Entrance Double Door (South wall)
   const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.4, 0.55), trimMat);
@@ -393,6 +474,51 @@ export function buildCafeScene(scene) {
   espresso.position.set(-0.9, 1.48, -2.5);
   barGroup.add(espresso);
 
+  // Beer Tap Tower with 4 Handles (classic bar look!)
+  const tapTower = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.68, 12), brassMat);
+  tapTower.position.set(-0.9, 1.54, 1.8);
+  barGroup.add(tapTower);
+  [-0.22, -0.07, 0.08, 0.23].forEach((tz, i) => {
+    const handle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.02, 0.03, 0.26, 8),
+      new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x24140b : 0x1e4d3b, roughness: 0.4 })
+    );
+    handle.position.set(-1.02, 1.86, 1.8 + tz);
+    handle.rotation.z = 0.25;
+    barGroup.add(handle);
+  });
+
+  // Glowing amber under-bar strip light
+  const underBarStrip = new THREE.Mesh(
+    new THREE.BoxGeometry(0.06, 0.06, 10.4),
+    new THREE.MeshBasicMaterial({ color: 0xffb347 })
+  );
+  underBarStrip.position.set(-1.82, 1.06, 0);
+  barGroup.add(underBarStrip);
+
+  // Glowing "BAR • OPEN" neon-style sign above shelves
+  const barSignCanvas = document.createElement('canvas');
+  barSignCanvas.width = 256;
+  barSignCanvas.height = 72;
+  const bctx = barSignCanvas.getContext('2d');
+  bctx.fillStyle = '#180d08';
+  bctx.fillRect(0, 0, 256, 72);
+  bctx.strokeStyle = '#ff9f43';
+  bctx.lineWidth = 4;
+  bctx.strokeRect(4, 4, 248, 64);
+  bctx.fillStyle = '#ffd285';
+  bctx.font = 'bold 34px Georgia, serif';
+  bctx.textAlign = 'center';
+  bctx.textBaseline = 'middle';
+  bctx.fillText('BAR • OPEN', 128, 37);
+  const barSign = new THREE.Mesh(
+    new THREE.BoxGeometry(0.1, 0.85, 3.0),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(barSignCanvas) })
+  );
+  barSign.position.set(2.15, 6.75, 0);
+  barSign.rotation.y = Math.PI;
+  barGroup.add(barSign);
+
   // Menu Chalkboard behind bartender
   const menuTex = createMenuBoardTexture();
   const menuBoard = new THREE.Mesh(
@@ -546,10 +672,55 @@ export function buildCafeScene(scene) {
     ambientScreenTex.needsUpdate = true;
   }
 
+  // === ROAMING WAITERS ===
+  const waiters = WAITER_ROUTES.map((route, idx) => {
+    const w = new StickmanAvatar({
+      id: `npc-waiter-${idx}`,
+      name: route.name,
+      color: route.color,
+      isNPC: true,
+      isWaiter: true,
+    });
+    const startPt = route.waypoints[0];
+    w.group.position.set(startPt.x, 0, startPt.z);
+    w.walking = true;
+    scene.add(w.group);
+    npcs.push(w);
+    return { avatar: w, waypoints: route.waypoints, targetIdx: 1, speed: 1.5 + idx * 0.25, pauseTimer: 0 };
+  });
+
+  function updateWaiters(dt) {
+    waiters.forEach((w) => {
+      if (w.pauseTimer > 0) {
+        w.pauseTimer -= dt;
+        w.avatar.walking = false;
+        return;
+      }
+      const target = w.waypoints[w.targetIdx];
+      const pos = w.avatar.group.position;
+      const dx = target.x - pos.x;
+      const dz = target.z - pos.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.35) {
+        w.targetIdx = (w.targetIdx + 1) % w.waypoints.length;
+        w.pauseTimer = 1.4 + Math.random() * 1.6;
+        w.avatar.walking = false;
+      } else {
+        const step = w.speed * dt;
+        pos.x += (dx / dist) * step;
+        pos.z += (dz / dist) * step;
+        w.avatar.group.rotation.y = Math.atan2(dx, dz);
+        w.avatar.walking = true;
+      }
+    });
+  }
+
   return {
     seatTargets,
     interactiveMeshes,
     npcs,
+    waiters,
+    updateWaiters,
     bartender,
     screenMat,
     ambientScreenTex,

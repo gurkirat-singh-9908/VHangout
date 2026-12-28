@@ -786,3 +786,213 @@ input:focus {
     bottom: 84px;
   }
 }
+
+/* Body Type Selector */
+.body-type-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.body-chip {
+  flex: 1 1 auto;
+  background: rgba(12, 7, 4, 0.58);
+  border: 1px solid rgba(212, 163, 89, 0.25);
+  color: var(--cream-dim);
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.body-chip.active,
+.body-chip:hover {
+  border-color: var(--brass);
+  background: rgba(30, 77, 59, 0.55);
+  color: var(--cream);
+}
+
+/* Order For / Favorite */
+.order-for-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 4px;
+}
+
+.order-for-label {
+  font-size: 11.5px;
+  color: var(--brass);
+  white-space: nowrap;
+}
+
+.order-select {
+  flex: 1;
+  background: rgba(12, 7, 4, 0.78);
+  border: 1px solid rgba(212, 163, 89, 0.3);
+  color: var(--cream);
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  outline: none;
+}
+
+.fav-order-btn {
+  margin: 6px 14px 0;
+  background: rgba(212, 163, 89, 0.18);
+  border: 1px dashed var(--brass);
+  color: var(--brass-bright);
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fav-order-btn:hover {
+  background: rgba(212, 163, 89, 0.3);
+}
+
+/* Floating Emotes Bar */
+.emotes-bar {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(24, 15, 10, 0.94);
+  border: 1px solid var(--brass);
+  border-radius: 14px;
+  padding: 10px 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+  z-index: 22;
+  min-width: 280px;
+}
+
+.emotes-target-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--brass-bright);
+  margin-bottom: 8px;
+}
+
+.mini-clear {
+  background: transparent;
+  border: 1px solid rgba(212, 163, 89, 0.35);
+  color: var(--cream-dim);
+  border-radius: 6px;
+  font-size: 10px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.emotes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.emote-btn {
+  background: rgba(59, 36, 22, 0.6);
+  border: 1px solid rgba(212, 163, 89, 0.25);
+  color: var(--cream);
+  padding: 8px 6px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.emote-btn:hover {
+  border-color: var(--brass-bright);
+  background: rgba(90, 56, 34, 0.85);
+}
+
+/* Mobile Phone Touch Controller */
+.mobile-pad {
+  position: fixed;
+  bottom: 88px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 18;
+}
+
+.dpad,
+.pad-look-btns {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.dpad-mid {
+  display: flex;
+  gap: 6px;
+}
+
+.pad-look-btns {
+  flex-direction: row;
+  gap: 10px;
+}
+
+.dpad-btn,
+.pad-action {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(24, 15, 10, 0.78);
+  border: 1px solid var(--brass);
+  color: var(--brass-bright);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+  backdrop-filter: blur(6px);
+}
+
+.dpad-btn:active,
+.pad-action:active {
+  background: rgba(212, 163, 89, 0.35);
+}
+
+/* Floating Embedded YouTube Overlay */
+.youtube-overlay {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  width: min(420px, calc(100vw - 32px));
+  background: rgba(18, 11, 7, 0.96);
+  border: 1px solid var(--brass);
+  border-radius: 14px;
+  overflow: hidden;
+  z-index: 30;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.8);
+}
+
+.yt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--brass-bright);
+  background: rgba(35, 22, 15, 0.95);
+  border-bottom: 1px solid rgba(212, 163, 89, 0.25);
+}
+
+.youtube-overlay iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  display: block;
+}

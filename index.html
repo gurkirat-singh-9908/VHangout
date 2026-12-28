@@ -50,6 +50,16 @@
           </div>
         </div>
 
+        <div>
+          <label class="field-label">Body Type</label>
+          <div class="body-type-row" id="body-type-row"></div>
+        </div>
+
+        <div>
+          <label class="field-label" for="entry-occupied-msg">Occupied Chair Message</label>
+          <input id="entry-occupied-msg" type="text" maxlength="60" placeholder="Budge off — this seat's taken!" autocomplete="off" />
+        </div>
+
         <div class="media-toggles-entry">
           <button type="button" id="entry-cam-btn" class="pill-toggle active" data-enabled="true">
             <span class="dot"></span> Camera On
@@ -86,6 +96,8 @@
           Motion: Vintage (100ms)
         </button>
         <button id="view-toggle-btn" class="hud-btn" title="Switch camera view">View: Third-Person</button>
+        <button id="touch-toggle-btn" class="hud-btn" title="Show/hide phone touch controller">Phone Pad</button>
+        <button id="settings-btn" class="hud-btn" title="Customize text, body & cookies">Settings</button>
       </div>
     </div>
 
@@ -111,6 +123,8 @@
       <button class="nav-chip" data-spot="bar">Bartender Bar</button>
       <button class="nav-chip" data-spot="screen">Movie Screen</button>
       <button class="nav-chip" data-spot="upper">First Floor (4 Booths)</button>
+      <button class="nav-chip" data-spot="washroom">Washroom</button>
+      <button id="last-seat-chip" class="nav-chip hidden" data-spot="last">Return to Last Booth</button>
     </div>
 
     <!-- Bottom Controls Dock -->
@@ -118,12 +132,52 @@
       <button id="cam-toggle-btn" class="dock-btn" title="Toggle webcam face">Cam</button>
       <button id="mic-toggle-btn" class="dock-btn" title="Toggle microphone">Mic</button>
       <div class="dock-divider"></div>
-      <button id="order-btn" class="dock-btn accent" title="Order coffee or beer from bartender">Order Drink</button>
+      <button id="order-btn" class="dock-btn accent" title="Order coffee or beer from bartender">Order</button>
       <button id="sip-btn" class="dock-btn" title="Take a sip (Space)">Sip</button>
+      <button id="emote-toggle-btn" class="dock-btn" title="Kiss, Lap Dance, Slap, Throw Drink">Emotes</button>
       <button id="stand-btn" class="dock-btn hidden" title="Stand up from booth">Stand Up</button>
       <div class="dock-divider"></div>
-      <button id="screen-btn" class="dock-btn" title="Share screen or play movie">Screen</button>
+      <button id="screen-btn" class="dock-btn" title="Share screen or embed YouTube/video">Screen</button>
       <button id="chat-toggle-btn" class="dock-btn" title="Toggle cafe chat">Chat</button>
+    </div>
+
+    <!-- Floating Emotes Bar -->
+    <div id="emotes-bar" class="emotes-bar hidden">
+      <div class="emotes-target-row">
+        <span id="emote-target-label">Target: Everyone nearby</span>
+        <button id="clear-target-btn" class="mini-clear hidden">Clear</button>
+      </div>
+      <div id="emotes-grid" class="emotes-grid"></div>
+    </div>
+
+    <!-- Mobile Phone Touch Controller -->
+    <div id="mobile-pad" class="mobile-pad hidden">
+      <div class="dpad">
+        <button class="dpad-btn up" data-key="KeyW">▲</button>
+        <div class="dpad-mid">
+          <button class="dpad-btn left" data-key="KeyA">◀</button>
+          <button class="dpad-btn center" data-key="KeyS">▼</button>
+          <button class="dpad-btn right" data-key="KeyD">▶</button>
+        </div>
+      </div>
+      <div class="pad-look-btns">
+        <button class="pad-action" id="pad-turn-left">↺</button>
+        <button class="pad-action" id="pad-turn-right">↻</button>
+      </div>
+    </div>
+
+    <!-- Floating Embedded YouTube / Cinema Player -->
+    <div id="youtube-overlay" class="youtube-overlay hidden">
+      <div class="yt-header">
+        <span>Velvet Roast Cinema (Synced)</span>
+        <button id="yt-close-btn" class="close-btn">&times;</button>
+      </div>
+      <iframe
+        id="youtube-iframe"
+        src=""
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowfullscreen
+      ></iframe>
     </div>
 
     <!-- Drink Order Drawer -->
@@ -135,6 +189,13 @@
         </div>
         <button class="close-btn" data-close="order-panel">&times;</button>
       </div>
+      <div class="order-for-row">
+        <label class="order-for-label" for="order-recipient">Order For:</label>
+        <select id="order-recipient" class="order-select">
+          <option value="self">Myself</option>
+        </select>
+      </div>
+      <button id="favorite-order-btn" class="fav-order-btn hidden">Reorder Favorite</button>
       <div class="menu-tabs">
         <button class="tab-btn active" data-cat="coffee">Coffee</button>
         <button class="tab-btn" data-cat="beer">Beer</button>
@@ -156,17 +217,36 @@
         <button id="share-screen-btn" class="primary-btn small">Share My Screen</button>
         <button id="stop-screen-btn" class="secondary-btn small hidden">Stop Screen Share</button>
 
-        <div class="divider-line"><span>or load video URL</span></div>
+        <div class="divider-line"><span>YouTube or Video Link</span></div>
         <div class="url-row">
-          <input id="video-url-input" type="url" placeholder="https://.../movie.mp4" />
+          <input id="video-url-input" type="url" placeholder="YouTube or .mp4 URL" />
           <button id="load-video-btn" class="secondary-btn small">Play</button>
         </div>
         <p class="panel-hint">
-          Direct MP4/WebM links play right on the 3D screen. You can also share a browser tab (YouTube, Netflix, etc.) with audio using "Share My Screen".
+          Paste any YouTube link (watch, youtu.be, shorts) to embed &amp; sync for everyone in the room, or a direct MP4/WebM link to play right on the 3D wall screen.
         </p>
 
         <button id="ambient-screen-btn" class="secondary-btn small">Play Vintage Noir Reel</button>
         <button id="focus-screen-btn" class="secondary-btn small">Focus Camera on Screen</button>
+      </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="side-panel hidden">
+      <div class="panel-header">
+        <div>
+          <h3>Settings &amp; Cookies</h3>
+          <p class="panel-sub">Saved automatically in browser cookies</p>
+        </div>
+        <button class="close-btn" data-close="settings-panel">&times;</button>
+      </div>
+      <div class="panel-body">
+        <label class="field-label" for="settings-occupied-msg">Occupied Chair Text</label>
+        <input id="settings-occupied-msg" type="text" maxlength="60" placeholder="Budge off — this seat's taken!" />
+        <label class="field-label">Change Body Type</label>
+        <div class="body-type-row" id="settings-body-row"></div>
+        <div id="cookie-stats" class="panel-hint"></div>
+        <button id="save-settings-btn" class="primary-btn small">Save Preferences</button>
       </div>
     </div>
 
